@@ -187,3 +187,5 @@ body.claro .info-aula h1 { font-size: 22px; font-weight: 700; }
 .cad-lat { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: #EEE; color: #555; }
 .tag-gratis { flex: none; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--terra-esc); background: #FBE7E0; border-radius: 5px; padding: 3px 6px; }
 @media (max-width: 760px) { .pv-faixa { flex-direction: column; align-items: stretch; } }
+.modal .aulas-prev a.gr { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; padding: 8px 12px; background: #FBE7E0; border-radius: 8px; color: #1B1B1B; text-decoration: none; font-weight: 600; }
+.modal .aulas-prev a.gr em { font-style: normal; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--terra-esc); margin-left: 6px; }

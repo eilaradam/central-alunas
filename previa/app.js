@@ -404,7 +404,7 @@
       <div class="item-lat ${x.id === id ? 'atual' : ''}" data-aula="${x.id}">${!dono && x.id === id ? '<span class="tag-gratis">grátis</span>' : `<span class="check ${S.prog[x.id]?.concluida ? 'on' : ''}" data-check="${x.id}"></span>`}<img src="${esc(m.foto_url || a.prod.capa_url)}" alt=""><div class="t">${esc(x.titulo)}<small>${dur(x.duracao_seg)}</small></div></div>`).join('')).join('');
     setTimeout(() => carregarConteudo(id), 0);
     return `<div class="pagina">
-      <div class="migalha"><a href="#/home">Home</a> › ${a.prod.id === 'gratis' ? '<a href="#/gratis">Aulas gratuitas</a>' : `<a href="#/produto/${a.prod.id}">${esc(a.prod.nome)}</a>`} › <span>${esc(a.mod.titulo)}</span></div>
+      <div class="migalha"><a href="#/home">Home</a> › ${a.prod.id === 'gratis' ? '<a href="#/gratis">Aulas gratuitas</a>' : `<a href="#/produto/${a.prod.id}">${esc(a.prod.nome)}</a>`}${a.mod.titulo !== a.prod.nome ? ` › <span>${esc(a.mod.titulo)}</span>` : ''}</div>
       ${dono ? '' : `<div class="pv-faixa"><div><b>Gostou? Essa aula é uma amostra grátis de ${esc(a.prod.nome)}.</b><span>Pra assistir as ${a.lista.length} aulas completas, desbloqueie o curso${a.prod.preco ? ' por ' + brl(oferta(a.prod).preco) : ''}.</span></div><button class="btn btn-terra btn-p" data-desbloquear="${a.prod.id}">${ic('zap')} Desbloquear</button></div>`}
       <div class="player-wrap"><div>
         <div class="video" id="video"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt=""><div class="lousa"><h2>${esc(a.titulo)}</h2><p>Carregando o vídeo…</p></div></div>
@@ -956,7 +956,7 @@
         <p style="color:var(--texto2);margin-top:12px">${esc(p.descricao || '')}</p>
         ${(p.aprende || []).length ? `<h4>O que você aprende</h4><ul class="lista">${p.aprende.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${blocoDepoimentos(p)}
-        ${aulas.length ? `<h4>${aulas.length} aulas · com ${esc(p.professora)}</h4><div class="aulas-prev">${aulas.map(a => `<div><span>${esc(a.titulo)}</span><span>${dur(a.duracao_seg)}</span></div>`).join('')}</div>` : ''}
+        ${aulas.length ? `<h4>${aulas.length} aulas · com ${esc(p.professora)}</h4><div class="aulas-prev">${aulas.map(a => a.gratis ? `<a class="gr" href="#/aula/${a.id}" data-fechar><span>▶ ${esc(a.titulo)} <em>grátis</em></span><span>${dur(a.duracao_seg)}</span></a>` : `<div><span>${esc(a.titulo)}</span><span>${dur(a.duracao_seg)}</span></div>`).join('')}</div>` : ''}
         ${breve ? '' : `<div class="valor">${of.aluna ? `<small style="text-decoration:line-through;font-size:16px">${brl(p.preco)}</small>` : ''}<b>${brl(of.preco)}</b><small>${of.aluna ? '30% OFF por você já ser aluna' : 'ou parcelado no cartão'}</small></div>`}
         <div class="acoes">${breve ? (!S.interesses.has(p.id) ? `<button class="btn btn-terra" data-avisar="${p.id}" data-fechar>🔔 Quero ser avisada</button>` : '') : of.url ? `<a class="btn btn-terra" href="${esc(of.url)}" target="_blank" rel="noopener">${ic('zap')} Comprar e desbloquear</a>` : `<button class="btn btn-terra" disabled title="Link de compra ainda não cadastrado">${ic('zap')} Link de compra em breve</button>`}<button class="btn btn-fantasma" data-fechar>Agora não</button></div>
         <p class="nota">Compre com o mesmo e-mail desta conta (${esc(S.user.email)}). Pagamento seguro pela Kiwify; liberou, aparece colorido aqui.</p>
