@@ -241,11 +241,10 @@
     const breve = S.admin ? '<span class="bolinha" style="background:var(--creme);color:#1B1B1B">prévia</span>' : '<span class="bolinha" style="background:var(--sup2);color:var(--texto2)">em breve</span>';
     document.getElementById('menu').innerHTML = `
       <div class="marca-linha"><a href="#/home" class="marca">${estrela().replace('class="estrela ', 'style="color:#D87058" class="')}<div><b>Central<br>da Lara</b><small>área das alunas</small></div></a></div>
-      <div class="menu-ferr"><button data-busca title="Buscar (⌘K)">🔎 <span>Buscar</span><kbd>⌘K</kbd></button><button data-sino title="Avisos">🔔<i class="sino-n" hidden></i></button></div>
+      <div class="menu-ferr"><button data-busca title="Buscar (⌘K)">🔎 <span>Buscar</span><kbd>⌘K</kbd></button><button data-sino title="Avisos">🔔<i class="sino-n" hidden></i></button><button class="tema-ic" data-tema title="${document.body.classList.contains('claro') ? 'Mudar pro escuro' : 'Mudar pro claro'}" aria-label="Mudar tema">${document.body.classList.contains('claro') ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'}</button></div>
       <nav>
         ${item('home', 'home', 'Home')}
         ${item('minhas', 'aulas', 'Minhas aulas')}
-        ${item('continuar', 'continuar', 'Continuar assistindo')}
         ${item('gratis', 'gratis', 'Aulas gratuitas')}
         ${item('loja', 'loja', 'Loja de aulas')}
         ${item('prompts', 'prompts', 'Prompts', '<span class="bolinha">novo</span>')}
@@ -260,7 +259,6 @@
         ${S.admin ? item('admin', 'admin', 'Admin') : ''}
         ${S.admin ? `<a role="button" tabindex="0" style="cursor:pointer" data-sim-abrir>${ic('teatro')}<span>Ver como aluna</span></a>` : ''}
       </nav>
-      <button class="tema-bt" data-tema>${document.body.classList.contains('claro') ? '🌙 Mudar pro escuro' : '☀️ Mudar pro claro'}</button>
       <a href="#/perfil" class="eu"><div class="av-letra">${esc(nomeAluna().slice(0, 1))}</div><div><b>${esc(nomeAluna())}</b><small>${esc(S.user.email)}</small></div></a>`;
   }
 
@@ -323,10 +321,24 @@
     };
     const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">grátis · ${dur(a.duracao_seg)}</span></button>`;
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
-    const topo = `<div class="banner pv-banner">${rabisco()}<img class="foto" src="img/lara-banner.png" alt="Lara Dam">${estrela('e1')}${estrela('e2')}
-      <div class="txt"><div class="eyebrow">Oi, ${esc(nomeAluna())}</div><h1>Central da Lara</h1>
-      ${cont ? `<a class="btn btn-creme" href="#/aula/${cont.id}">${ic('play', 'fill="currentColor" stroke="none"')} Continuar: ${esc(cont.titulo)}</a>` : gratis && listaAulas(gratis)[0] ? `<button class="btn btn-creme" data-aula="${listaAulas(gratis)[0].id}">${ic('play', 'fill="currentColor" stroke="none"')} Assistir aula gratuita</button>` : ''}</div></div>`;
-    return `<div class="pagina pv">${topo}
+    const slides = [`<div class="slide slide-html"><div class="banner pv-banner">${rabisco()}<img class="foto" src="img/lara-banner.png" alt="Lara Dam">${estrela('e1')}${estrela('e2')}
+      <div class="txt"><div class="eyebrow">Oi, ${esc(nomeAluna())}</div><h1>Central da Lara</h1></div></div></div>`];
+    cursos.filter(p => p.banner_url).sort((a, b) => (S.acessos.has(b.id) ? 1 : 0) - (S.acessos.has(a.id) ? 1 : 0)).forEach(p => {
+      const tem = S.acessos.has(p.id);
+      const acao = tem ? `<a class="btn btn-creme" href="#/produto/${p.id}">${ic('play', 'fill="currentColor" stroke="none"')} Assistir</a>`
+        : p.status === 'em-breve' ? `<button class="btn btn-creme" data-desbloquear="${p.id}">Saber mais</button>` : `<button class="btn btn-terra" data-desbloquear="${p.id}">Desbloquear por ${brl(oferta(p).preco)}</button>`;
+      slides.push(`<div class="slide"><img src="${esc(p.banner_url)}" alt="${esc(p.nome)}"><div class="slide-acao">${acao}</div></div>`);
+    });
+    const topo = `<div class="carrossel pv-carrossel" id="carrossel"><div class="slides">${slides.join('')}</div>
+      ${slides.length > 1 ? `<button class="seta-c esq" data-slide="-1" aria-label="Anterior">${ic('anterior')}</button><button class="seta-c dir" data-slide="1" aria-label="Próximo">${ic('proxima')}</button><div class="pontos">${slides.map((_, i) => `<i data-ponto="${i}" class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+    const primeira = gratis && listaAulas(gratis)[0];
+    const alvo = cont || primeira;
+    const pcAlvo = cont ? pct(cont.prod) : 0;
+    const contCard = alvo ? `<a class="pv-cont2" href="#/aula/${alvo.id}"><img src="${esc(alvo.mod.foto_url || alvo.prod.capa_url)}" alt="">
+      <span class="pv-c-txt"><small>${cont ? 'Continuar assistindo' : 'Comece por aqui'}</small><b>${esc(alvo.titulo)}</b><em>${esc(alvo.prod.nome)}</em></span>
+      <span class="pv-c-pct"><strong>${pcAlvo}%</strong><span class="pv-c-barra"><i style="width:${pcAlvo}%"></i></span></span>
+      <span class="pv-c-play">${ic('play', 'fill="currentColor" stroke="none"')}</span></a>` : '';
+    return `<div class="pagina pv">${topo}${contCard}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
       ${gratis ? prat('Aulas gratuitas', listaAulas(gratis).map(aulaCapa)) : ''}
       ${prat('Pra você ir além', outros.map(p => capa(p)))}
@@ -409,7 +421,10 @@
     const favs = [...S.favs].map(acharAula).filter(Boolean);
     const notas = Object.keys(S.notas).filter(k => S.notas[k]).map(acharAula).filter(Boolean);
     if (!meus.length && !favs.length) return `<div class="pagina"><h1 class="titulo-pag">Minhas aulas</h1><div class="card" style="margin-top:20px;text-align:center;padding:40px"><h3>Você ainda não tem nenhum módulo neste e-mail</h3><p>Se você comprou com outro e-mail, fale com o suporte que a gente junta as duas contas.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><a class="btn btn-terra" href="#/gratis">Aulas gratuitas</a><a class="btn btn-fantasma" href="#/suporte">Suporte</a></div></div></div>`;
-    return `<div class="pagina"><h1 class="titulo-pag">Minhas aulas</h1><p class="sub-pag">Tudo o que você já desbloqueou.</p>
+    const cont = paraContinuar();
+    return `<div class="pagina"><h1 class="titulo-pag">Minhas aulas</h1>
+      ${cont.length ? `<section class="secao" style="margin-top:20px"><div class="secao-cab"><div><h2>Continuar assistindo</h2></div></div><div class="trilho">${cont.map(a => cardLand(a)).join('')}</div></section>` : ''}
+      <p class="sub-pag" style="margin-top:24px">Tudo o que você já desbloqueou.</p>
       <div class="trilho" style="margin-top:20px;flex-wrap:wrap">${meus.map(p => `<a class="mod" href="#/produto/${p.id}" style="width:220px"><div class="capa"><img class="ft" src="${esc(p.capa_url)}" alt="">${faixas(1)}<div class="tit">${esc(p.nome)}</div><div class="play"><span>${ic('play', 'fill="#fff" stroke="none"')}</span></div></div>
         <div class="rodape"><b>${esc(p.nome)}</b><small>${totalAulas(p) ? `${feitasDe(p)} de ${totalAulas(p)} aulas · ${pct(p)}%` : 'aulas em gravação'}</small><div class="barra"><i style="width:${pct(p)}%"></i></div></div></a>`).join('')}</div>
       ${favs.length ? `<section class="secao"><div class="secao-cab"><div><h2>♥ Minhas favoritas</h2></div></div><div class="trilho">${favs.map(a => cardLand(a)).join('')}</div></section>` : ''}
@@ -1202,7 +1217,7 @@
     if (!S.user || !S.pronto) return;
     document.body.classList.remove('tela-cheia');
     const [r, id] = rotaAtual();
-    const pg = { home: pgHome, minhas: pgMinhas, continuar: pgContinuar, gratis: pgGratis, loja: pgLoja, prompts: pgPrompts, perfil: pgPerfil, suporte: pgSuporte, admin: pgAdmin, breve: () => id === 'prompts' ? pgPrompts() : id === 'comunidade' ? pgComunidade() : id === 'indica' ? pgIndica() : pgBreve(id), comunidade: pgComunidade, lives: pgLives, indica: pgIndica, termos: pgTermos, privacidade: pgPrivacidade, produto: () => pgProduto(id), aula: () => pgAula(id) }[r] || pg404;
+    const pg = { home: pgHome, minhas: pgMinhas, continuar: pgMinhas, gratis: pgGratis, loja: pgLoja, prompts: pgPrompts, perfil: pgPerfil, suporte: pgSuporte, admin: pgAdmin, breve: () => id === 'prompts' ? pgPrompts() : id === 'comunidade' ? pgComunidade() : id === 'indica' ? pgIndica() : pgBreve(id), comunidade: pgComunidade, lives: pgLives, indica: pgIndica, termos: pgTermos, privacidade: pgPrivacidade, produto: () => pgProduto(id), aula: () => pgAula(id) }[r] || pg404;
     const y = scrollY;
     document.getElementById('app').innerHTML = faixaSimulacao() + pg();
     menu(r === 'produto' || r === 'aula' ? 'minhas' : r === 'breve' ? (id === 'prompts' ? 'prompts' : 'breve/' + id) : r);

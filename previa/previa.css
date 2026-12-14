@@ -46,3 +46,41 @@ body.claro .pv-banner h1, body.claro .pv-banner .txt { color: #fff; }
 .pv-venda i { font-style: normal; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--terra); color: #fff; }
 .pv-capa.sem:hover .pv-venda i { background: var(--terra-esc); }
 @media (max-width: 760px) { .pv-banner { height: 320px; } .pv-banner h1 { font-size: 30px; } }
+
+/* rodada 3: capa em cima, continuar, títulos leves, menos espaço, tema em ícone */
+.pv-carrossel { margin-bottom: 6px; }
+.pv-carrossel .slide, .pv-carrossel .banner { height: 250px; }
+.pv-carrossel .slide > img { height: 250px; width: 100%; object-fit: cover; }
+.pv-carrossel .banner h1 { margin-bottom: 0; }
+
+.pv-cont2 { display: flex; align-items: center; gap: 18px; margin-top: 16px; padding: 12px 18px 12px 12px; border: 1px solid #EEE; border-radius: 14px; background: #fff; transition: border-color .2s; }
+.pv-cont2:hover { border-color: var(--terra); }
+.pv-cont2 img { width: 120px; height: 68px; border-radius: 8px; object-fit: cover; object-position: center 25%; flex: none; }
+.pv-c-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pv-c-txt small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--terra-esc); font-weight: 600; }
+.pv-c-txt b { font-size: 16px; font-weight: 600; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-c-txt em { font-style: normal; font-size: 12.5px; color: #8A8A8A; }
+.pv-c-pct { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; width: 120px; flex: none; }
+.pv-c-pct strong { font-family: 'Poppins', sans-serif; font-size: 34px; font-weight: 700; line-height: 1; color: #111; letter-spacing: -.02em; }
+.pv-c-barra { width: 100%; height: 4px; border-radius: 4px; background: #EEE; overflow: hidden; }
+.pv-c-barra i { display: block; height: 100%; background: var(--terra); }
+.pv-c-play { width: 42px; height: 42px; border-radius: 50%; background: #111; color: #fff; display: grid; place-items: center; flex: none; }
+.pv-c-play svg { width: 16px; height: 16px; margin-left: 2px; }
+
+.pv-tit { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.15; text-transform: none; letter-spacing: 0; top: 12px; left: 10px; right: 10px; }
+.pv-img::after { background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 35%); }
+.pv-prat { margin-top: 22px; }
+.pv-prat h2 { margin-bottom: 10px; }
+.pv-capa { flex-basis: 160px; }
+.pv-img { aspect-ratio: 9 / 14; }
+.pv-nome { margin-top: 7px; }
+
+.menu-ferr .tema-ic { flex: none; display: grid; place-items: center; width: 36px; }
+.tema-bt { display: none; }
+@media (max-width: 760px) {
+  .pv-cont2 { gap: 12px; padding: 10px; }
+  .pv-cont2 img { width: 72px; height: 72px; }
+  .pv-c-pct { width: 64px; } .pv-c-pct strong { font-size: 24px; }
+  .pv-c-play { display: none; }
+  .pv-carrossel .slide, .pv-carrossel .banner, .pv-carrossel .slide > img { height: 300px; }
+}
