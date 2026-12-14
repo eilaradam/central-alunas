@@ -251,15 +251,14 @@
         ${item('comunidade', 'comu', 'Comunidade')}
         ${item('lives', 'continuar', 'Lives')}
         ${item('indica', 'elo', 'Leva Junto')}
-        <div class="grupo">Em breve</div>
-        ${item('breve/vagas', 'vagas', 'Oportunidades', breve)}
-        <div class="grupo">Ajuda</div>
-        <a role="button" tabindex="0" style="cursor:pointer" data-tour="0">${ic('gratis')}<span>Comece por aqui</span></a>
-        ${item('suporte', 'suporte', 'Suporte')}
-        ${S.admin ? item('admin', 'admin', 'Admin') : ''}
-        ${S.admin ? `<a role="button" tabindex="0" style="cursor:pointer" data-sim-abrir>${ic('teatro')}<span>Ver como aluna</span></a>` : ''}
+        <div class="menu-mini">
+          <a role="button" tabindex="0" style="cursor:pointer" data-tour="0">${ic('gratis')}<span>Comece por aqui</span></a>
+          ${item('suporte', 'suporte', 'Ajuda e suporte')}
+          ${S.admin ? item('admin', 'admin', 'Admin') : ''}
+          ${S.admin ? `<a role="button" tabindex="0" style="cursor:pointer" data-sim-abrir>${ic('teatro')}<span>Ver como aluna</span></a>` : ''}
+        </div>
       </nav>
-      <a href="#/perfil" class="eu"><div class="av-letra">${esc(nomeAluna().slice(0, 1))}</div><div><b>${esc(nomeAluna())}</b><small>${esc(S.user.email)}</small></div></a>`;
+      <a href="#/perfil" class="eu"><div class="av-letra">${esc(nomeAluna().slice(0, 1))}</div><div><b>${esc(nomeAluna())}</b><small>meu perfil</small></div></a>`;
   }
 
   /* ── PEÇAS ────────────────────────────────────────────────────── */
@@ -303,6 +302,17 @@
   }
 
   /* ── PÁGINAS DA ALUNA ─────────────────────────────────────────── */
+  const cadeadoP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function capaPrat(p) {
+    const tem = S.acessos.has(p.id), br = p.status === 'em-breve', curso = ehCurso(p) && p.modulos.length;
+    const pc = tem && totalAulas(p) ? pct(p) : null;
+    const img = `<span class="pv-img"><img src="${esc(p.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(p.nome)}</b>${tem ? '' : `<i class="pv-lock">${cadeadoP}</i>`}</span>`;
+    const topo = (tem || curso) ? `<a class="pv-capa-link" href="#/produto/${p.id}">${img}<span class="pv-nome">${esc(p.nome)}</span></a>`
+      : `<button class="pv-capa-link" data-desbloquear="${p.id}">${img}<span class="pv-nome">${esc(p.nome)}</span></button>`;
+    const pe = pc !== null ? `<span class="pv-prog"><span class="pv-c-barra"><i style="width:${pc}%"></i></span><small>${pc}%</small></span>`
+      : tem ? '' : br ? '<span class="pv-pe">em breve</span>' : p.preco ? `<button class="pv-venda" data-desbloquear="${p.id}"><b>${brl(oferta(p).preco)}</b><i>Desbloquear</i></button>` : '';
+    return `<div class="pv-capa ${tem ? '' : 'sem'}">${topo}${pe}</div>`;
+  }
   function pgHome() {
     const cursos = S.produtos.filter(ehCurso);
     const meus = cursos.filter(p => S.acessos.has(p.id));
@@ -312,13 +322,7 @@
     const cont = paraContinuar()[0];
     const gratis = produto('gratis');
     const cadeado = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-    const capa = (p, extra = '') => {
-      const tem = S.acessos.has(p.id), br = p.status === 'em-breve';
-      const pe = tem ? (totalAulas(p) ? pct(p) + '% feito' : '') : br ? 'em breve' : p.preco ? brl(oferta(p).preco) : '';
-      const dentro = `<span class="pv-img"><img src="${esc(p.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(p.nome)}</b>${tem ? '' : `<i class="pv-lock">${cadeado}</i>`}</span>
-        <span class="pv-nome">${esc(p.nome)}</span>${!tem && !br && p.preco ? `<span class="pv-venda"><b>${brl(oferta(p).preco)}</b><i>Desbloquear</i></span>` : pe ? `<span class="pv-pe">${pe}</span>` : ''}${extra}`;
-      return tem ? `<a class="pv-capa" href="#/produto/${p.id}">${dentro}</a>` : `<button class="pv-capa sem" data-desbloquear="${p.id}">${dentro}</button>`;
-    };
+    const capa = p => capaPrat(p);
     const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">grátis · ${dur(a.duracao_seg)}</span></button>`;
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
     const slides = [`<div class="slide slide-html"><div class="banner pv-banner">${rabisco()}<img class="foto" src="img/lara-banner.png" alt="Lara Dam">${estrela('e1')}${estrela('e2')}
@@ -349,7 +353,7 @@
 
   function pgProduto(id) {
     const p = produto(id); if (!p) return pg404();
-    if (!temAcesso(id)) { setTimeout(() => abrirModal(id), 50); return pgHome(); }
+    return pgCurso(p);
     return `<div class="pagina">
       ${p.banner_url ? `<div class="hero-banner"><img src="${esc(p.banner_url)}" alt="${esc(p.nome)}"></div>` : `<div class="hero-prod"><img src="${esc(p.capa_url)}" alt=""><span class="chip chip-ok" style="align-self:flex-start">${esc(p.selo || 'Liberado')}</span><h1>${esc(p.nome)}</h1><div style="color:#d4d4d8;max-width:560px">${esc(p.descricao || '')}</div></div>`}
       <div class="prog-geral solta"><div class="barra"><i style="width:${pct(p)}%"></i></div><span>${feitasDe(p)} de ${totalAulas(p)} aulas · ${pct(p)}%</span>${totalAulas(p) ? (pct(p) === 100 ? `<button class="btn btn-terra btn-p" data-certificado="${p.id}">🎓 Pegar meu certificado</button>` : `<small class="cert-dica">🎓 Conclua todas as aulas pra ganhar o certificado</small>`) : ''}</div>
@@ -359,9 +363,30 @@
         : '<div class="card" style="margin-top:20px"><h3>As aulas estão sendo gravadas</h3><p>Assim que a primeira sair, ela aparece aqui e você recebe um aviso.</p></div>'}</div>`;
   }
 
+  const livre = a => a.gratis || temAcesso(a.prod.id) || a.idx === 0;
+  function pgCurso(p) {
+    const tem = temAcesso(p.id), br = p.status === 'em-breve', of = oferta(p);
+    const lista = listaAulas(p);
+    const hero = `<div class="pc-hero"><img src="${esc(p.capa_url)}" alt="">
+      <div class="pc-info"><small>${esc(p.selo || '')}</small><h1>${esc(p.nome)}</h1>
+        <p>${p.modulos.length} módulos · ${totalAulas(p)} aulas</p>
+        ${tem ? `<div class="pv-prog grande"><span class="pv-c-barra"><i style="width:${pct(p)}%"></i></span><small>${pct(p)}%</small></div>
+          ${lista[0] ? `<a class="btn btn-creme" href="#/aula/${(lista.find(a => !S.prog[a.id]?.concluida) || lista[0]).id}">${ic('play', 'fill="currentColor" stroke="none"')} ${pct(p) ? 'Continuar' : 'Começar'}</a>` : ''}`
+        : br ? '<p><b>Em breve</b></p>'
+        : `<div class="pc-venda"><b>${brl(of.preco)}</b><button class="btn btn-terra" data-desbloquear="${p.id}">${ic('zap')} Desbloquear</button></div>
+           ${lista[0] ? `<a class="pc-gratis" href="#/aula/${lista[0].id}">${ic('play', 'fill="currentColor" stroke="none"')} Assistir a primeira aula grátis</a>` : ''}`}
+      </div></div>`;
+    let n = 0;
+    const mods = p.modulos.map((m, i) => `<section class="pc-mod"><h2><span>Módulo ${i + 1}</span>${esc(m.titulo)}</h2>
+      ${m.aulas.map(a => { const x = { ...a, prod: p, idx: n++ }; const ok = livre(x);
+        return `<${ok ? `a href="#/aula/${a.id}"` : `button data-desbloquear="${p.id}"`} class="pc-aula ${ok ? '' : 'trava'}">
+          <span class="n">${x.idx + 1}</span><span class="t">${esc(a.titulo)}${!tem && ok ? ' <em>grátis</em>' : ''}</span><span class="d">${dur(a.duracao_seg)}</span>
+          <span class="ic">${ok ? (S.prog[a.id]?.concluida ? '✓' : ic('play', 'fill="currentColor" stroke="none"')) : cadeadoP}</span></${ok ? 'a' : 'button'}>`; }).join('')}</section>`).join('');
+    return `<div class="pagina pv pc">${hero}${mods || '<p class="sub-pag" style="margin-top:20px">As aulas estão sendo gravadas.</p>'}</div>`;
+  }
   function pgAula(id) {
     const a = acharAula(id); if (!a) return pg404();
-    if (!temAcesso(a.prod.id) && !a.gratis) { setTimeout(() => abrirModal(a.prod.id), 50); return pgHome(); }
+    if (!livre(a)) { setTimeout(() => abrirModal(a.prod.id), 50); return pgCurso(a.prod); }
     const ant = a.lista[a.idx - 1], prox = a.lista[a.idx + 1];
     const feita = !!S.prog[id]?.concluida, nota = S.prog[id]?.nota || 0;
     const grupos = a.prod.modulos.map((m, mi) => `<div class="gm">Módulo ${mi + 1} · ${esc(m.titulo)}</div>` + m.aulas.map(x => `
@@ -433,17 +458,12 @@
   const pgContinuar = () => { const c = paraContinuar(); return `<div class="pagina"><h1 class="titulo-pag">Continuar assistindo</h1><p class="sub-pag">A próxima aula de cada módulo seu.</p><div class="trilho" style="margin-top:20px;flex-wrap:wrap">${c.length ? c.map(a => cardLand(a)).join('') : '<p class="sub-pag">Nada pela metade por aqui.</p>'}</div></div>`; };
   const pgGratis = () => { const g = produto('gratis'); return `<div class="pagina"><h1 class="titulo-pag">Aulas gratuitas</h1><p class="sub-pag">Liberadas pra qualquer pessoa com conta.</p><div class="trilho" style="margin-top:20px;flex-wrap:wrap">${g ? listaAulas(g).map(a => cardLand(a, S.prog[a.id]?.concluida ? 'Assistida' : 'Grátis')).join('') : ''}</div></div>`; };
   function pgLoja() {
-    return `<div class="pagina"><h1 class="titulo-pag">Loja</h1><p class="sub-pag">Cada módulo é vendido separado. Comprou, liberou aqui na hora.</p>
-      ${blocoExtras(S.produtos.filter(ehServico), 'Com a Lara <span class="chip chip-terra">Individual</span>', 'Mentoria e análise feitas por mim, pro seu caso')}
-      ${blocoExtras(S.produtos.filter(ehMaterial), 'Contratos e materiais', 'Pra usar hoje, sem precisar de curso')}
-      <h3 class="poppins" style="margin-top:40px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--texto2)">Cursos</h3>
-      <div class="grade">${S.produtos.filter(ehCurso).map(p => {
-        const tem = temAcesso(p.id), breve = p.status === 'em-breve';
-        return `<div class="card prod-card ${tem ? 'tem' : ''}"><div class="mini"><img src="${esc(p.capa_url)}" alt="">${estrela()}</div>
-          <div><span class="chip ${tem ? 'chip-ok' : breve ? 'chip-breve' : 'chip-lock'}">${tem ? 'Liberado' : breve ? 'Em breve' : esc(p.selo || '')}</span>
-          <h3 style="margin-top:8px">${esc(p.nome)}</h3><p>${esc(p.descricao || '')}</p>
-          <div class="pe">${tem ? `<a class="btn btn-creme btn-p" href="#/produto/${p.id}">Acessar</a>` : breve ? '<small style="color:var(--texto2)">em breve</small>' : `<b class="poppins" style="font-size:18px;color:var(--creme-titulo)">${brl(oferta(p).preco)}</b><button class="btn btn-terra btn-p" data-desbloquear="${p.id}">Desbloquear</button>`}</div></div></div>`;
-      }).join('')}</div></div>`;
+    const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.map(capaPrat).join('')}</div></section>` : '';
+    const cursos = S.produtos.filter(ehCurso);
+    return `<div class="pagina pv"><h1 class="titulo-pag">Loja</h1>
+      ${prat('Cursos', cursos.filter(p => p.status !== 'em-breve'))}
+      ${prat('Com a Lara', S.produtos.filter(p => ehServico(p) || ehMaterial(p)))}
+      ${prat('Chegando em 2027', cursos.filter(p => p.status === 'em-breve'))}</div>`;
   }
   // Linha compacta (mentoria, análise, contratos): clica e abre os detalhes
   function linhaExtra(p) {
@@ -587,7 +607,9 @@
   }
   const pgSuporte = () => `<div class="pagina"><h1 class="titulo-pag">Suporte</h1><p class="sub-pag">Comprou e não apareceu? Comprou com outro e-mail? Fala com a gente.</p>
     <div class="card" style="margin-top:20px;max-width:640px"><h3>Fale com o suporte</h3><p>Mande o e-mail da compra e o print do comprovante. A gente libera o mais rápido possível.</p>
-      <a class="btn btn-terra btn-p" style="margin-top:14px" href="https://instagram.com/eilaradam" target="_blank" rel="noopener">Chamar no Instagram</a></div></div>`;
+      ${[...S.acessos].some(id => id !== 'gratis') || S.admin
+        ? `<a class="btn btn-terra btn-p" style="margin-top:14px" href="https://wa.me/WHATSAPP_SUPORTE" target="_blank" rel="noopener">Chamar no WhatsApp</a>`
+        : `<p style="margin-top:14px;color:var(--texto2)">O WhatsApp de suporte é liberado pra quem já é aluna. Comprou com outro e-mail? Chama no Instagram:</p><a class="btn btn-fantasma btn-p" style="margin-top:10px" href="https://instagram.com/eilaradam" target="_blank" rel="noopener">Chamar no Instagram</a>`}</div></div>`;
   /* ── PROMPTS ──────────────────────────────────────────────────── */
   const PR = { lista: null, textos: {}, cat: 'todos', busca: '', so: '', grupo: '' };
   async function carregarPrompts() {
