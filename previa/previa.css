@@ -143,7 +143,7 @@ body.claro .info-aula h1 { font-size: 22px; font-weight: 700; }
 
 /* rodada 6 */
 .pv-bora { margin-top: 26px; font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.02em; color: #111; }
-.pv-bora em { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.25em; color: var(--terra-esc); margin-right: 4px; }
+.pv-bora em { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.25em; color: var(--terra-esc); margin-right: 8px; }
 .pv-bora + .pv-cont2 { margin-top: 10px; }
 .pv-trilha { display: flex; gap: 4px; margin-top: 8px; }
 .pv-trilha i { width: 18px; height: 5px; border-radius: 4px; background: #EEE; }
