@@ -1241,7 +1241,7 @@
     const pg = { home: pgHome, minhas: pgMinhas, continuar: pgMinhas, gratis: pgGratis, loja: pgLoja, prompts: pgPrompts, perfil: pgPerfil, suporte: pgSuporte, admin: pgAdmin, breve: () => id === 'prompts' ? pgPrompts() : id === 'comunidade' ? pgComunidade() : id === 'indica' ? pgIndica() : pgBreve(id), comunidade: pgComunidade, lives: pgLives, indica: pgIndica, termos: pgTermos, privacidade: pgPrivacidade, produto: () => pgProduto(id), aula: () => pgAula(id) }[r] || pg404;
     const y = scrollY;
     document.getElementById('app').innerHTML = faixaSimulacao() + pg();
-    menu(r === 'produto' || r === 'aula' ? 'minhas' : r === 'breve' ? (id === 'prompts' ? 'prompts' : 'breve/' + id) : r);
+    menu(r === 'produto' || r === 'aula' ? 'home' : r === 'breve' ? (id === 'prompts' ? 'prompts' : 'breve/' + id) : r);
     if (rolarTopo) scrollTo(0, 0); else scrollTo(0, y);
     pintarSino();
     if (document.getElementById('carrossel')) irSlide(rolarTopo ? 0 : slideAtual);
