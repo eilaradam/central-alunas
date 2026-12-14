@@ -233,3 +233,10 @@ body.claro .info-aula h1 { font-size: 22px; font-weight: 700; }
   .pv-prox-trava { flex-wrap: wrap; } .mc-seletor { bottom: 80px; }
   .pv-fila:has(.mc-fila), .mc-fila { display: flex !important; overflow-x: auto; }
 }
+
+/* rodada 9 */
+.pc-falta { display: block; font-size: 12.5px; color: #8A8A8A; margin: -4px 0 10px; }
+.pv-cert { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: #FFF6DF; border: 1px solid #F1E3B8; }
+.pv-cert > span { font-size: 30px; }
+.pv-cert div { flex: 1; } .pv-cert b { display: block; font-size: 15px; color: #1B1B1B; } .pv-cert small { color: #6b6259; font-size: 13px; }
+@media (max-width: 760px) { .pv-cert { flex-wrap: wrap; } .pv-cert .btn { width: 100%; } }

@@ -99,6 +99,9 @@
   }
   const totalAulas = p => listaAulas(p).length;
   const feitasDe = p => listaAulas(p).filter(a => S.prog[a.id]?.concluida).length;
+  const falta = p => { const sg = listaAulas(p).filter(a => !S.prog[a.id]?.concluida).reduce((t, a) => t + (a.duracao_seg || 0), 0);
+    if (!totalAulas(p)) return ''; if (!sg) return 'curso concluído';
+    const h = Math.floor(sg / 3600), m = Math.round(sg % 3600 / 60); return 'faltam ' + (h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${Math.max(1, m)} min`); };
   const pct = p => totalAulas(p) ? Math.round(feitasDe(p) / totalAulas(p) * 100) : 0;
   const pctMod = m => m.aulas.length ? Math.round(m.aulas.filter(a => S.prog[a.id]?.concluida).length / m.aulas.length * 100) : 0;
   const ehAluna = () => [...S.acessos].some(id => id !== 'gratis');
@@ -349,7 +352,8 @@
       <span class="pv-c-txt"><small>${cont ? 'Continuar assistindo' : 'Comece por aqui'}</small><b>${esc(alvo.titulo)}</b><em>${esc(alvo.prod.nome)}${trilha ? ` · módulo ${nMod} de ${alvo.prod.modulos.length}` : ''}</em>${trilha}</span>
       <span class="pv-c-pct"><strong>${pcAlvo}%</strong><span class="pv-c-barra"><i style="width:${pcAlvo}%"></i></span></span>
       <span class="pv-c-play">${ic('play', 'fill="currentColor" stroke="none"')}</span></a>` : '';
-    return `<div class="pagina pv">${S.admin || meus.length ? seletorMeus() : ''}${topo}${contCard}
+    return `<div class="pagina pv">${S.admin ? seletorMeus() : ''}${topo}${contCard}
+      ${meus.filter(p => totalAulas(p) && pct(p) === 100).map(p => `<div class="pv-cert"><span>🎓</span><div><b>Você terminou ${esc(p.nome)}!</b><small>Seu certificado está pronto, com o seu nome.</small></div><button class="btn btn-terra btn-p" data-certificado="${p.id}">Pegar meu certificado</button></div>`).join('')}
       ${meusBloco(meus)}
       ${gratis ? prat('Aulas gratuitas', listaAulas(gratis).map(aulaYt).concat([ytBreve(), ytBreve(), ytBreve()])) : ''}
       ${prat('Suas ferramentas', ferrs)}
@@ -368,7 +372,7 @@
     if (MEUS === 'D') return '';
     if (MEUS === 'B') return `<section class="pv-prat"><h2>Desbloqueados</h2>${meus.map(p => `<div class="mc-largo">
       <a href="#/produto/${p.id}"><img src="${esc(p.capa_url)}" alt=""></a>
-      <div class="mc-info"><small>${esc(p.selo || 'Seu curso')}</small><h3>${esc(p.nome)}</h3><p>${p.modulos.length} módulos · ${totalAulas(p)} aulas</p>
+      <div class="mc-info"><small>${esc(p.selo || 'Seu curso')}</small><h3>${esc(p.nome)}</h3><p>${p.modulos.length} módulos · ${totalAulas(p)} aulas${totalAulas(p) ? ' · ' + falta(p) : ''}</p>
         <div class="mc-pct"><strong>${pct(p)}%</strong><span class="pv-c-barra"><i style="width:${pct(p)}%"></i></span></div>
         <div class="mc-mods">${p.modulos.map((m, i) => `<a href="#/produto/${p.id}">${i + 1}. ${esc(m.titulo)}</a>`).join('')}</div>
         ${botao(p)}</div></div>`).join('')}</section>`;
@@ -378,7 +382,7 @@
     // A (padrão): banner do curso + carrossel das aulas
     return `<section class="pv-prat"><h2>Desbloqueados</h2>${meus.map(p => `<div class="mc-banner">
       <img src="${esc(p.banner_url || p.capa_url)}" alt="">
-      <div class="mc-b-txt"><h3>${esc(p.nome)}</h3><p>${feitasDe(p)} de ${totalAulas(p)} aulas · ${pct(p)}%</p><span class="pv-c-barra"><i style="width:${pct(p)}%"></i></span>${botao(p)}</div></div>
+      <div class="mc-b-txt"><h3>${esc(p.nome)}</h3><p>${feitasDe(p)} de ${totalAulas(p)} aulas · ${pct(p)}%${totalAulas(p) ? ' · ' + falta(p) : ''}</p><span class="pv-c-barra"><i style="width:${pct(p)}%"></i></span>${botao(p)}</div></div>
       <div class="pv-fila mc-fila">${tiles(p).join('')}</div>`).join('')}</section>`;
   }
   const seletorMeus = () => `<div class="mc-seletor">Meus cursos: ${['A', 'B', 'C', 'D'].map(k => `<a class="${MEUS === k ? 'on' : ''}" href="?meus=${k}${location.hash}">${k}</a>`).join('')}</div>`;
@@ -403,7 +407,8 @@
     const hero = `<div class="pc-hero"><img src="${esc(p.capa_url)}" alt="">
       <div class="pc-info"><small>${esc(p.selo || '')}</small><h1>${esc(p.nome)}</h1>
         <p>${p.modulos.length} módulos · ${totalAulas(p)} aulas</p>
-        ${tem ? `<div class="pv-prog grande"><span class="pv-c-barra"><i style="width:${pct(p)}%"></i></span><small>${pct(p)}%</small></div>
+        ${tem ? `<div class="pv-prog grande"><span class="pv-c-barra"><i style="width:${pct(p)}%"></i></span><small>${pct(p)}%</small></div><small class="pc-falta">${falta(p)}</small>
+          ${pct(p) === 100 ? `<button class="btn btn-terra" data-certificado="${p.id}">🎓 Pegar meu certificado</button>` : ''}
           ${lista[0] ? `<a class="btn btn-creme" href="#/aula/${(lista.find(a => !S.prog[a.id]?.concluida) || lista[0]).id}">${ic('play', 'fill="currentColor" stroke="none"')} ${pct(p) ? 'Continuar' : 'Começar'}</a>` : ''}`
         : br ? '<p><b>Em breve</b></p>'
         : `<div class="pc-venda"><b>${brl(of.preco)}</b><button class="btn btn-terra" data-desbloquear="${p.id}">${ic('zap')} Desbloquear</button></div>
@@ -643,10 +648,17 @@
     document.getElementById('app').innerHTML = (r === 'termos' ? pgTermos() : pgPrivacidade()) + '<div class="pagina"><a class="btn btn-terra" href="#/">Voltar</a></div>';
     scrollTo(0, 0);
   }
+  async function carregarZap() {
+    const { data } = await sb.from('config').select('valor').eq('chave', 'whatsapp_suporte').maybeSingle();
+    const a = document.getElementById('zapSup'), t = document.getElementById('zapEspera'); if (!a) return;
+    const n = String(data?.valor ?? '').replace(/\D/g, '');
+    if (n.length >= 12) { a.href = 'https://wa.me/' + n; a.hidden = false; t.remove(); }
+    else t.textContent = 'O WhatsApp de suporte entra aqui em breve. Enquanto isso, chama no Instagram @eilaradam.';
+  }
   const pgSuporte = () => `<div class="pagina"><h1 class="titulo-pag">Suporte</h1><p class="sub-pag">Comprou e não apareceu? Comprou com outro e-mail? Fala com a gente.</p>
     <div class="card" style="margin-top:20px;max-width:640px"><h3>Fale com o suporte</h3><p>Mande o e-mail da compra e o print do comprovante. A gente libera o mais rápido possível.</p>
       ${[...S.acessos].some(id => id !== 'gratis') || S.admin
-        ? `<a class="btn btn-terra btn-p" style="margin-top:14px" href="https://wa.me/WHATSAPP_SUPORTE" target="_blank" rel="noopener">Chamar no WhatsApp</a>`
+        ? (setTimeout(carregarZap, 0), `<a id="zapSup" class="btn btn-terra btn-p" style="margin-top:14px" target="_blank" rel="noopener" hidden>Chamar no WhatsApp</a><p id="zapEspera" style="margin-top:14px;color:var(--texto2)">Carregando o contato…</p>`)
         : `<p style="margin-top:14px;color:var(--texto2)">O WhatsApp de suporte é liberado pra quem já é aluna. Comprou com outro e-mail? Chama no Instagram:</p><a class="btn btn-fantasma btn-p" style="margin-top:10px" href="https://instagram.com/eilaradam" target="_blank" rel="noopener">Chamar no Instagram</a>`}</div></div>`;
   /* ── PROMPTS ──────────────────────────────────────────────────── */
   const PR = { lista: null, textos: {}, cat: 'todos', busca: '', so: '', grupo: '' };
