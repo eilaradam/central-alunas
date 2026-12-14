@@ -176,3 +176,14 @@ body.claro .info-aula h1 { font-size: 22px; font-weight: 700; }
 
 .pv-carrossel .slide, .pv-carrossel .banner, .pv-carrossel .slide > img { height: 210px !important; }
 @media (max-width: 760px) { .pv-carrossel .slide, .pv-carrossel .banner, .pv-carrossel .slide > img { height: 250px !important; } }
+
+/* rodada 7: aula amostra */
+.pv-faixa { display: flex; align-items: center; gap: 18px; justify-content: space-between; background: #FFF6DF; border: 1px solid #F1E3B8; border-radius: 12px; padding: 12px 14px 12px 18px; margin-bottom: 14px; }
+.pv-faixa b { display: block; font-size: 14.5px; color: #1B1B1B; }
+.pv-faixa span { font-size: 13px; color: #6b6259; }
+.pv-faixa .btn { flex: none; }
+.item-lat.trava { cursor: pointer; opacity: .55; }
+.item-lat.trava:hover { opacity: .8; }
+.cad-lat { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: #EEE; color: #555; }
+.tag-gratis { flex: none; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--terra-esc); background: #FBE7E0; border-radius: 5px; padding: 3px 6px; }
+@media (max-width: 760px) { .pv-faixa { flex-direction: column; align-items: stretch; } }

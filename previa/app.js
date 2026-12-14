@@ -305,7 +305,8 @@
     const tem = S.acessos.has(p.id), br = p.status === 'em-breve', curso = ehCurso(p) && p.modulos.length;
     const pc = tem && totalAulas(p) ? pct(p) : null;
     const img = `<span class="pv-img"><img src="${esc(p.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(p.nome)}</b>${tem ? '' : `<i class="pv-lock">${cadeadoP}</i>`}</span>`;
-    const topo = (tem || curso) ? `<a class="pv-capa-link" href="#/produto/${p.id}">${img}<span class="pv-nome">${esc(p.nome)}</span></a>`
+    const amostra = !tem && curso ? listaAulas(p).find(a => a.gratis) : null;
+    const topo = (tem || curso) ? `<a class="pv-capa-link" href="#/${amostra ? 'aula/' + amostra.id : 'produto/' + p.id}">${img}<span class="pv-nome">${esc(p.nome)}</span></a>`
       : `<button class="pv-capa-link" data-desbloquear="${p.id}">${img}<span class="pv-nome">${esc(p.nome)}</span></button>`;
     const pe = pc !== null ? `<span class="pv-prog"><span class="pv-c-barra"><i style="width:${pc}%"></i></span><small>${pc}%</small></span>`
       : tem ? '' : br ? '<span class="pv-pe">em breve</span>' : p.preco ? `<button class="pv-venda" data-desbloquear="${p.id}"><b>${brl(oferta(p).preco)}</b><i>Desbloquear</i></button>` : '';
@@ -322,7 +323,7 @@
     const cadeado = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const capa = p => capaPrat(p);
     const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">${a.prod.id === 'gratis' ? 'grátis · ' : ''}${dur(a.duracao_seg)}</span></button>`;
-    const aulaYt = a => `<button class="pv-yt" data-aula="${a.id}"><span class="pv-yt-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><i>${dur(a.duracao_seg)}</i>${S.prog[a.id]?.concluida ? '<u>assistida</u>' : ''}</span><b>${esc(a.titulo)}</b><small>${a.prod.id === 'gratis' ? 'grátis' : 'grátis · 1ª aula de ' + esc(a.prod.nome)}</small></button>`;
+    const aulaYt = a => `<button class="pv-yt" data-aula="${a.id}"><span class="pv-yt-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><i>${dur(a.duracao_seg)}</i>${S.prog[a.id]?.concluida ? '<u>assistida</u>' : ''}</span><b>${esc(a.titulo)}</b><small>grátis</small></button>`;
     const ytBreve = () => `<div class="pv-yt breve"><span class="pv-yt-img"><em>${ic('play', 'fill="currentColor" stroke="none"')}</em><i>em breve</i></span><b>Aula nova chegando</b><small>grátis</small></div>`;
     const ferrs = SECOES.filter(([k, , d]) => d && k !== 'outro').map(([k, , d, cor, em]) => `<a class="pv-ferr" href="#/prompts" data-ferr="${k}"><span style="background:${cor}">${em}</span><b>${esc(CATS[k].replace(/^\S+\s/, m => /[a-zà-ú]/i.test(m) ? m : ''))}</b><small>${esc(d)}</small></a>`);
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
@@ -348,7 +349,7 @@
       <span class="pv-c-play">${ic('play', 'fill="currentColor" stroke="none"')}</span></a>` : '';
     return `<div class="pagina pv">${topo}${contCard}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
-      ${gratis ? prat('Aulas gratuitas', [...listaAulas(gratis), ...cursos.flatMap(listaAulas).filter(a => a.gratis)].map(aulaYt).concat([ytBreve(), ytBreve(), ytBreve()])) : ''}
+      ${gratis ? prat('Aulas gratuitas', listaAulas(gratis).map(aulaYt).concat([ytBreve(), ytBreve(), ytBreve()])) : ''}
       ${prat('Suas ferramentas', ferrs)}
       ${prat('Minhas favoritas', [...S.favs].map(acharAula).filter(Boolean).map(aulaCapa))}
       ${prat('Pra você ir além', outros.map(p => capa(p)))}
@@ -395,11 +396,16 @@
     if (!livre(a)) { setTimeout(() => abrirModal(a.prod.id), 50); return pgCurso(a.prod); }
     const ant = a.lista[a.idx - 1], prox = a.lista[a.idx + 1];
     const feita = !!S.prog[id]?.concluida, nota = S.prog[id]?.nota || 0;
-    const grupos = a.prod.modulos.map((m, mi) => `<div class="gm">Módulo ${mi + 1} · ${esc(m.titulo)}</div>` + m.aulas.map(x => `
-      <div class="item-lat ${x.id === id ? 'atual' : ''}" data-aula="${x.id}"><span class="check ${S.prog[x.id]?.concluida ? 'on' : ''}" data-check="${x.id}"></span><img src="${esc(m.foto_url || a.prod.capa_url)}" alt=""><div class="t">${esc(x.titulo)}<small>${dur(x.duracao_seg)}</small></div></div>`).join('')).join('');
+    const dono = a.prod.id === 'gratis' || temAcesso(a.prod.id);
+    const travada = x => !dono && !livre({ ...x, prod: a.prod, idx: a.lista.findIndex(y => y.id === x.id) });
+    const cad = '<span class="cad-lat"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+    const grupos = a.prod.modulos.map((m, mi) => `<div class="gm">Módulo ${mi + 1} · ${esc(m.titulo)}</div>` + m.aulas.map(x => travada(x)
+      ? `<div class="item-lat trava" data-desbloquear="${a.prod.id}" title="Aula bloqueada">${cad}<img src="${esc(m.foto_url || a.prod.capa_url)}" alt=""><div class="t">${esc(x.titulo)}<small>${dur(x.duracao_seg)}</small></div></div>` : `
+      <div class="item-lat ${x.id === id ? 'atual' : ''}" data-aula="${x.id}">${!dono && x.id === id ? '<span class="tag-gratis">grátis</span>' : `<span class="check ${S.prog[x.id]?.concluida ? 'on' : ''}" data-check="${x.id}"></span>`}<img src="${esc(m.foto_url || a.prod.capa_url)}" alt=""><div class="t">${esc(x.titulo)}<small>${dur(x.duracao_seg)}</small></div></div>`).join('')).join('');
     setTimeout(() => carregarConteudo(id), 0);
     return `<div class="pagina">
       <div class="migalha"><a href="#/home">Home</a> › ${a.prod.id === 'gratis' ? '<a href="#/gratis">Aulas gratuitas</a>' : `<a href="#/produto/${a.prod.id}">${esc(a.prod.nome)}</a>`} › <span>${esc(a.mod.titulo)}</span></div>
+      ${dono ? '' : `<div class="pv-faixa"><div><b>Gostou? Essa aula é uma amostra grátis de ${esc(a.prod.nome)}.</b><span>Pra assistir as ${a.lista.length} aulas completas, desbloqueie o curso${a.prod.preco ? ' por ' + brl(oferta(a.prod).preco) : ''}.</span></div><button class="btn btn-terra btn-p" data-desbloquear="${a.prod.id}">${ic('zap')} Desbloquear</button></div>`}
       <div class="player-wrap"><div>
         <div class="video" id="video"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt=""><div class="lousa"><h2>${esc(a.titulo)}</h2><p>Carregando o vídeo…</p></div></div>
         <div class="info-aula"><div><div class="mod-nome">${esc(a.mod.titulo)} · aula ${a.idx + 1} de ${a.lista.length}</div><h1>${esc(a.titulo)}</h1></div>
@@ -411,14 +417,14 @@
           </div></div>
         <div style="display:flex;gap:10px;margin-top:16px">
           ${ant ? `<a class="btn btn-fantasma btn-p" href="#/aula/${ant.id}">${ic('anterior')} Anterior</a>` : ''}
-          ${prox ? `<a class="btn btn-fantasma btn-p" href="#/aula/${prox.id}" style="margin-left:auto">Próxima ${ic('proxima')}</a>` : ''}</div>
+          ${prox ? (travada(prox) ? `<button class="btn btn-fantasma btn-p" data-desbloquear="${a.prod.id}" style="margin-left:auto">Próxima aula bloqueada 🔒</button>` : `<a class="btn btn-fantasma btn-p" href="#/aula/${prox.id}" style="margin-left:auto">Próxima ${ic('proxima')}</a>`) : ''}</div>
         <div class="caixa" id="materiais" hidden></div>
         <div class="caixa"><h3>📝 Minhas anotações</h3><p style="color:var(--texto2);font-size:13.5px">Só você vê. Ficam guardadas nesta aula.</p>
           <textarea class="notas" id="txtNota" placeholder="Anote o que quer lembrar desta aula…">${esc(S.notas[id] || '')}</textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><small style="color:var(--texto2)" id="notaSalva">${S.notas[id] ? '✓ salva' : ''}</small><button class="btn btn-fantasma btn-p" data-salvar-nota="${id}">Salvar anotação</button></div></div>
         ${ponte(a)}
       </div>
-      <aside class="lateral-aulas"><header><b>${esc(a.prod.nome)}</b><small style="color:var(--texto2)">${feitasDe(a.prod)} de ${totalAulas(a.prod)} concluídas</small><div class="barra"><i style="width:${pct(a.prod)}%"></i></div></header>
+      <aside class="lateral-aulas"><header><b>${esc(a.prod.nome)}</b>${dono ? `<small style="color:var(--texto2)">${feitasDe(a.prod)} de ${totalAulas(a.prod)} concluídas</small><div class="barra"><i style="width:${pct(a.prod)}%"></i></div>` : `<small style="color:var(--texto2)">1 aula liberada · ${a.lista.length - 1} bloqueadas</small>`}</header>
         <div class="rolagem">${grupos}</div></aside></div></div>`;
   }
   // Fim da aula grátis: card do módulo pago relacionado (coluna aulas.leva_para)
