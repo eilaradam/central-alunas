@@ -244,7 +244,7 @@
     ['#2F5D62', '#E9B949', '#FFF6DF'], ['#F3E6C4', '#D87058', '#1B1B1B'], ['#B9563F', '#F3E6C4', '#1B1B1B']];
   function arte(i, v) {
     const [bg, a, b] = PALETA[i % PALETA.length];
-    const cx = [1100, 500, 1150, 420, 800][v % 5], cy = [520, 1050, 1150, 480, 820][v % 5], r = [330, 260, 300, 240, 280][v % 5];
+    const cx = [1100, 500, 1150, 420, 800][v % 5], cy = [760, 880, 820, 740, 860][v % 5], r = [330, 260, 300, 240, 280][v % 5];
     const raios = Array.from({ length: 8 }, (_, k) => { const t = k * Math.PI / 4; return `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(t) * r).toFixed(0)}" y2="${(cy + Math.sin(t) * r).toFixed(0)}"/>`; }).join('');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1600" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="1600" fill="${bg}"/>
       <g stroke="${a}" stroke-linecap="round" fill="none"><path d="M-100 ${1300 - v * 60} L1700 ${700 - v * 60}" stroke-width="90" opacity=".9"/><path d="M-100 ${1450 - v * 60} L1700 ${850 - v * 60}" stroke-width="22" opacity=".9"/></g>
