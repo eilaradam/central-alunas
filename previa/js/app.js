@@ -151,13 +151,6 @@
       modulos: (p.modulos || []).sort((a, b) => a.ordem - b.ordem).map(m => ({ ...m, aulas: (m.aulas || []).filter(a => a.publicada !== false).sort((a, b) => a.ordem - b.ordem) })),
     }));
     S.produtos.forEach((p, i) => { p.cor = ['#D87058', '#1B1B1B', '#E0A93B', '#7D8F69', '#2F5D62', '#B9563F'][i % 6]; p.capa_url = arte(i); p.banner_url = null; p.modulos.forEach(m => { m.foto_url = arte(i); }); });
-    // prévia (thumbnail) das aulas grátis que já têm vídeo
-    const livres = S.produtos.flatMap(p => p.modulos.flatMap(m => m.aulas.filter(a => a.gratis || p.id === 'gratis')));
-    if (livres.length) {
-      const { data: cs } = await sb.from('aulas_conteudo').select('aula_id, panda_video_id, youtube_id').in('aula_id', livres.map(a => a.id));
-      (cs || []).forEach(c => { const a = livres.find(x => x.id === c.aula_id); const pv = (c.panda_video_id || '').match(/[?&]v=([0-9a-f-]{36})/i);
-        if (a) a.thumb = c.youtube_id ? `https://i.ytimg.com/vi/${encodeURIComponent(c.youtube_id)}/maxresdefault.jpg` : pv ? `https://cdn.pandavideo.com/vz-d88ad951-ad6/${pv[1]}/thumbnail.jpg` : null; });
-    }
     S.admin = !!(adm.data && adm.data.length);
     // links protegidos (sql 020): 30% OFF só pra aluna, agenda só pra quem comprou
     const [la, lg] = await Promise.all([sb.from('produtos_aluna').select('*'), sb.from('produtos_agenda').select('*')]);
@@ -165,6 +158,13 @@
     (lg.data || []).forEach(x => { const p = S.produtos.find(k => k.id === x.produto_id); if (p) p.agenda_url = x.agenda_url; });
     S.acessos = new Set((ac.data || []).filter(x => x.ativo).map(x => x.produto_id));
     S.prog = Object.fromEntries((pr.data || []).map(x => [x.aula_id, x]));
+    // prévia (thumbnail) das aulas grátis e das aulas dos cursos que a aluna tem
+    const livres = S.produtos.flatMap(p => p.modulos.flatMap(m => m.aulas.filter(a => a.gratis || p.id === 'gratis' || S.acessos.has(p.id))));
+    if (livres.length) {
+      const { data: cs } = await sb.from('aulas_conteudo').select('aula_id, panda_video_id, youtube_id').in('aula_id', livres.map(a => a.id));
+      (cs || []).forEach(c => { const a = livres.find(x => x.id === c.aula_id); const pv = (c.panda_video_id || '').match(/[?&]v=([0-9a-f-]{36})/i);
+        if (a) a.thumb = c.youtube_id ? `https://i.ytimg.com/vi/${encodeURIComponent(c.youtube_id)}/maxresdefault.jpg` : pv ? `https://cdn.pandavideo.com/vz-d88ad951-ad6/${pv[1]}/thumbnail.jpg` : null; });
+    }
     S.notas = Object.fromEntries((an.data || []).map(x => [x.aula_id, x.texto]));
     S.favs = new Set((fv.data || []).map(x => x.aula_id));
     sb.from('interesses').select('produto_id').eq('email', email).then(r => { S.interesses = new Set((r.data || []).map(x => x.produto_id)); });
@@ -440,7 +440,7 @@
         ${a ? `<a class="mc-g-prox" href="#/aula/${a.id}"><span class="pv-yt-img"><img src="${esc(a.mod.foto_url || p.capa_url)}" alt=""><i>${dur(a.duracao_seg)}</i></span><small>próxima aula</small><b>${esc(a.titulo)}</b></a>` : ''}</div></div>`; }).join('')}</section>`;
     if (MEUS === 'H') return `<section class="pv-prat"><h2>Desbloqueados</h2>${meus.map(p => { const a = proxA(p); return `<div class="mc-h">
       <div class="mc-h-txt"><small>${esc(p.nome)}</small><h3>Você está em <em>${pct(p)}%</em> do curso</h3><p>${falta(p)} · ${feitasDe(p)} de ${totalAulas(p)} aulas</p>${botao(p)}</div>
-      <a class="mc-h-img" href="${a ? '#/aula/' + a.id : '#/produto/' + p.id}"><img src="${esc(p.banner_url || p.capa_url)}" alt=""><span>${ic('play', 'fill="currentColor" stroke="none"')}</span></a>
+      <a class="mc-h-img${a && a.thumb ? ' com-foto' : ''}" href="${a ? '#/aula/' + a.id : '#/produto/' + p.id}"><img src="${esc((a && a.thumb) || p.banner_url || p.capa_url)}" alt=""><span>${ic('play', 'fill="currentColor" stroke="none"')}</span>${a ? `<b class="mc-h-aula"><small>${feitasDe(p) ? 'continuar de onde parou' : 'primeira aula'}</small>${esc(a.titulo)}</b>` : ''}</a>
       <div class="mc-h-mods">${p.modulos.map((m, i) => `<div><span>Módulo ${i + 1} · ${esc(m.titulo)}</span><span class="pv-c-barra"><i style="width:${pctMod(m)}%"></i></span><small>${pctMod(m)}%</small></div>`).join('')}</div></div>`; }).join('')}</section>`;
     if (MEUS === 'B') return `<section class="pv-prat"><h2>Desbloqueados</h2>${meus.map(p => `<div class="mc-largo">
       <a href="#/produto/${p.id}"><img src="${esc(p.capa_url)}" alt=""></a>
