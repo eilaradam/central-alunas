@@ -173,3 +173,6 @@ body.claro .info-aula h1 { font-size: 22px; font-weight: 700; }
   .pv-yt { flex-basis: 78%; }
   .pv-ferr { flex-basis: 62%; }
 }
+
+.pv-carrossel .slide, .pv-carrossel .banner, .pv-carrossel .slide > img { height: 210px !important; }
+@media (max-width: 760px) { .pv-carrossel .slide, .pv-carrossel .banner, .pv-carrossel .slide > img { height: 250px !important; } }

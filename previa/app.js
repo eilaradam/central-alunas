@@ -346,7 +346,7 @@
       <span class="pv-c-txt"><small>${cont ? 'Continuar assistindo' : 'Comece por aqui'}</small><b>${esc(alvo.titulo)}</b><em>${esc(alvo.prod.nome)}${trilha ? ` · módulo ${nMod} de ${alvo.prod.modulos.length}` : ''}</em>${trilha}</span>
       <span class="pv-c-pct"><strong>${pcAlvo}%</strong><span class="pv-c-barra"><i style="width:${pcAlvo}%"></i></span></span>
       <span class="pv-c-play">${ic('play', 'fill="currentColor" stroke="none"')}</span></a>` : '';
-    return `<div class="pagina pv">${topo}${bora}${contCard}
+    return `<div class="pagina pv">${topo}${contCard}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
       ${gratis ? prat('Aulas gratuitas', [...listaAulas(gratis).map(aulaYt), ytBreve(), ytBreve(), ytBreve()]) : ''}
       ${prat('Suas ferramentas', ferrs)}
