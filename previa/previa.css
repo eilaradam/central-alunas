@@ -33,3 +33,16 @@ body.claro main, body.claro .pagina { background: #fff; }
   .pv-capa { flex-basis: 140px; }
   .pv-tit { font-size: 16px; }
 }
+
+/* mescla com a prévia 2: banner curto + venda pequena */
+.pv-banner { height: 250px; margin-top: 0; }
+.pv-banner .foto { height: 118%; }
+.pv-banner h1 { font-size: 40px; margin: 8px 0 18px; }
+.pv-banner .estrela.e1 { width: 80px; top: 18px; }
+.pv-banner .estrela.e2 { width: 40px; bottom: 24px; }
+body.claro .pv-banner h1, body.claro .pv-banner .txt { color: #fff; }
+.pv-venda { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pv-venda b { font-size: 13px; font-weight: 700; color: #111; }
+.pv-venda i { font-style: normal; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--terra); color: #fff; }
+.pv-capa.sem:hover .pv-venda i { background: var(--terra-esc); }
+@media (max-width: 760px) { .pv-banner { height: 320px; } .pv-banner h1 { font-size: 30px; } }

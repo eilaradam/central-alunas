@@ -318,13 +318,14 @@
       const tem = S.acessos.has(p.id), br = p.status === 'em-breve';
       const pe = tem ? (totalAulas(p) ? pct(p) + '% feito' : '') : br ? 'em breve' : p.preco ? brl(oferta(p).preco) : '';
       const dentro = `<span class="pv-img"><img src="${esc(p.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(p.nome)}</b>${tem ? '' : `<i class="pv-lock">${cadeado}</i>`}</span>
-        <span class="pv-nome">${esc(p.nome)}</span>${pe ? `<span class="pv-pe">${pe}</span>` : ''}${extra}`;
+        <span class="pv-nome">${esc(p.nome)}</span>${!tem && !br && p.preco ? `<span class="pv-venda"><b>${brl(oferta(p).preco)}</b><i>Desbloquear</i></span>` : pe ? `<span class="pv-pe">${pe}</span>` : ''}${extra}`;
       return tem ? `<a class="pv-capa" href="#/produto/${p.id}">${dentro}</a>` : `<button class="pv-capa sem" data-desbloquear="${p.id}">${dentro}</button>`;
     };
     const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">grátis · ${dur(a.duracao_seg)}</span></button>`;
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
-    const topo = `<div class="pv-topo"><div><small>Oi, ${esc(nomeAluna())}</small><h1>Central da Lara</h1></div>
-      ${cont ? `<a class="pv-cont" href="#/aula/${cont.id}"><span>continuar</span><b>${esc(cont.titulo)}</b></a>` : ''}</div>`;
+    const topo = `<div class="banner pv-banner">${rabisco()}<img class="foto" src="img/lara-banner.png" alt="Lara Dam">${estrela('e1')}${estrela('e2')}
+      <div class="txt"><div class="eyebrow">Oi, ${esc(nomeAluna())}</div><h1>Central da Lara</h1>
+      ${cont ? `<a class="btn btn-creme" href="#/aula/${cont.id}">${ic('play', 'fill="currentColor" stroke="none"')} Continuar: ${esc(cont.titulo)}</a>` : gratis && listaAulas(gratis)[0] ? `<button class="btn btn-creme" data-aula="${listaAulas(gratis)[0].id}">${ic('play', 'fill="currentColor" stroke="none"')} Assistir aula gratuita</button>` : ''}</div></div>`;
     return `<div class="pagina pv">${topo}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
       ${gratis ? prat('Aulas gratuitas', listaAulas(gratis).map(aulaCapa)) : ''}
