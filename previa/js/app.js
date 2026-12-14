@@ -335,6 +335,10 @@
     const ir = am ? `#/aula/${am.id}` : `#/produto/${p.id}`;
     const gratis = am ? `<a class="nc-gratis" href="${ir}">▶ Assistir a 1ª aula grátis</a>` : '';
     const comprar = `<button class="nc-comprar" data-desbloquear="${p.id}"><b>${brl(oferta(p).preco)}</b><span>Quero esse</span></button>`;
+    const foto = am && am.thumb;
+    const fundo = foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : `<span class="nc-semfoto" style="background:${cor}"></span>`;
+    if (CARDS === 'D') return `<div class="nc nc-d"><a class="nc-d-img" href="${ir}">${fundo}${am ? '<i class="nc-play">▶</i><span class="nc-tag">1ª aula grátis</span>' : ''}</a><div class="nc-d-txt"><a class="nc-nome" href="${ir}">${esc(p.nome)}</a><span class="nc-meta">${meta}</span>${comprar}</div></div>`;
+    if (CARDS === 'E') return `<div class="nc nc-e"><a class="nc-e-img" href="${ir}">${fundo}<span class="nc-e-txt"><b>${esc(p.nome)}</b><span>${meta}</span></span>${am ? '<span class="nc-tag">▶ 1ª aula grátis</span>' : ''}</a>${comprar}</div>`;
     if (CARDS === 'B') return `<div class="nc nc-b"><a class="nc-b-cor" href="${ir}" style="background:${cor};color:${claro ? '#1B1B1B' : '#FFF6DF'}"><b>${n || ''}</b><small>${n ? 'aulas' : ''}</small></a><div class="nc-b-txt"><a class="nc-nome" href="${ir}">${esc(p.nome)}</a><span class="nc-meta">${seg ? horas(seg) + ' de conteúdo' : ''}</span>${gratis}${comprar}</div></div>`;
     if (CARDS === 'C') return `<div class="nc nc-c"><a class="nc-c-cor" href="${ir}" style="background:${cor}"></a><div class="nc-c-txt"><a class="nc-nome" href="${ir}">${esc(p.nome)}</a><span class="nc-meta">${meta}</span>${gratis}</div>${comprar}</div>`;
     return `<div class="nc nc-a"><a class="nc-a-cor" href="${ir}" style="background:${cor};color:${claro ? '#1B1B1B' : '#FFF6DF'}"><b>${esc(p.nome)}</b><span>${meta}</span><i class="nc-cad">${cadeadoP}</i></a><div class="nc-a-pe">${gratis || '<span class="nc-gratis vazio"></span>'}${comprar}</div></div>`;
