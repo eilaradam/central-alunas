@@ -237,16 +237,14 @@
 
   /* ── MENU ─────────────────────────────────────────────────────── */
   function menu(rota) {
-    const item = (r, i, t, extra = '') => `<a href="#/${r}" class="${rota === r ? 'ativo' : ''}">${ic(i)}<span>${t}</span>${extra}</a>`;
+    const cursosRotas = ['home', 'minhas', 'continuar', 'gratis', 'loja', 'produto', 'aula'];
+    const item = (r, i, t, extra = '') => `<a href="#/${r}" class="${rota === r || (r === 'home' && cursosRotas.includes(rota)) ? 'ativo' : ''}">${ic(i)}<span>${t}</span>${extra}</a>`;
     const breve = S.admin ? '<span class="bolinha" style="background:var(--creme);color:#1B1B1B">prévia</span>' : '<span class="bolinha" style="background:var(--sup2);color:var(--texto2)">em breve</span>';
     document.getElementById('menu').innerHTML = `
       <div class="marca-linha"><a href="#/home" class="marca">${estrela().replace('class="estrela ', 'style="color:#D87058" class="')}<div><b>Central<br>da Lara</b><small>área das alunas</small></div></a></div>
       <div class="menu-ferr"><button data-busca title="Buscar (⌘K)">🔎 <span>Buscar</span><kbd>⌘K</kbd></button><button data-sino title="Avisos">🔔<i class="sino-n" hidden></i></button><button class="tema-ic" data-tema title="${document.body.classList.contains('claro') ? 'Mudar pro escuro' : 'Mudar pro claro'}" aria-label="Mudar tema">${document.body.classList.contains('claro') ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'}</button></div>
       <nav>
-        ${item('home', 'home', 'Home')}
-        ${item('minhas', 'aulas', 'Minhas aulas')}
-        ${item('gratis', 'gratis', 'Aulas gratuitas')}
-        ${item('loja', 'loja', 'Loja de aulas')}
+        ${item('home', 'aulas', 'Cursos e aulas')}
         ${item('prompts', 'prompts', 'Prompts', '<span class="bolinha">novo</span>')}
         ${item('comunidade', 'comu', 'Comunidade')}
         ${item('lives', 'continuar', 'Lives')}
@@ -323,7 +321,7 @@
     const gratis = produto('gratis');
     const cadeado = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const capa = p => capaPrat(p);
-    const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">grátis · ${dur(a.duracao_seg)}</span></button>`;
+    const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">${a.prod.id === 'gratis' ? 'grátis · ' : ''}${dur(a.duracao_seg)}</span></button>`;
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
     const slides = [`<div class="slide slide-html"><div class="banner pv-banner">${rabisco()}<img class="foto" src="img/lara-banner.png" alt="Lara Dam">${estrela('e1')}${estrela('e2')}
       <div class="txt"><div class="eyebrow">Oi, ${esc(nomeAluna())}</div><h1>Central da Lara</h1></div></div></div>`];
@@ -345,6 +343,7 @@
     return `<div class="pagina pv">${topo}${contCard}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
       ${gratis ? prat('Aulas gratuitas', listaAulas(gratis).map(aulaCapa)) : ''}
+      ${prat('Minhas favoritas', [...S.favs].map(acharAula).filter(Boolean).map(aulaCapa))}
       ${prat('Pra você ir além', outros.map(p => capa(p)))}
       ${prat('Com a Lara', extras.map(p => capa(p)))}
       ${prat('Chegando em 2027', breve.map(p => capa(p)))}</div>`;
@@ -481,7 +480,7 @@
   }
   function pgPerfil() {
     const meus = S.produtos.filter(p => p.id !== 'gratis' && S.acessos.has(p.id));
-    return `<div class="pagina"><h1 class="titulo-pag">Meu perfil</h1>
+    return `<div class="pagina"><h1 class="titulo-pag">Meu perfil</h1><a class="ver-tudo" style="margin-top:8px" href="#/minhas">Minhas aulas, favoritas e anotações ›</a>
       <div class="card" style="margin-top:20px;max-width:640px"><h3>${esc(nomeAluna())}</h3><p>${esc(S.user.email)}</p>
         <p style="margin-top:12px">Módulos liberados: <b style="color:#fff">${meus.length ? meus.map(p => esc(p.nome)).join(', ') : 'nenhum ainda'}</b></p>
         <p>Aulas concluídas: <b style="color:#fff">${Object.values(S.prog).filter(x => x.concluida).length}</b></p>
