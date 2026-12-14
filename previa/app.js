@@ -322,7 +322,7 @@
     const cadeado = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const capa = p => capaPrat(p);
     const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">${a.prod.id === 'gratis' ? 'grátis · ' : ''}${dur(a.duracao_seg)}</span></button>`;
-    const aulaYt = a => `<button class="pv-yt" data-aula="${a.id}"><span class="pv-yt-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><i>${dur(a.duracao_seg)}</i>${S.prog[a.id]?.concluida ? '<u>assistida</u>' : ''}</span><b>${esc(a.titulo)}</b><small>grátis</small></button>`;
+    const aulaYt = a => `<button class="pv-yt" data-aula="${a.id}"><span class="pv-yt-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><i>${dur(a.duracao_seg)}</i>${S.prog[a.id]?.concluida ? '<u>assistida</u>' : ''}</span><b>${esc(a.titulo)}</b><small>${a.prod.id === 'gratis' ? 'grátis' : 'grátis · 1ª aula de ' + esc(a.prod.nome)}</small></button>`;
     const ytBreve = () => `<div class="pv-yt breve"><span class="pv-yt-img"><em>${ic('play', 'fill="currentColor" stroke="none"')}</em><i>em breve</i></span><b>Aula nova chegando</b><small>grátis</small></div>`;
     const ferrs = SECOES.filter(([k, , d]) => d && k !== 'outro').map(([k, , d, cor, em]) => `<a class="pv-ferr" href="#/prompts" data-ferr="${k}"><span style="background:${cor}">${em}</span><b>${esc(CATS[k].replace(/^\S+\s/, m => /[a-zà-ú]/i.test(m) ? m : ''))}</b><small>${esc(d)}</small></a>`);
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
@@ -348,7 +348,7 @@
       <span class="pv-c-play">${ic('play', 'fill="currentColor" stroke="none"')}</span></a>` : '';
     return `<div class="pagina pv">${topo}${contCard}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
-      ${gratis ? prat('Aulas gratuitas', [...listaAulas(gratis).map(aulaYt), ytBreve(), ytBreve(), ytBreve()]) : ''}
+      ${gratis ? prat('Aulas gratuitas', [...listaAulas(gratis), ...cursos.flatMap(listaAulas).filter(a => a.gratis)].map(aulaYt).concat([ytBreve(), ytBreve(), ytBreve()])) : ''}
       ${prat('Suas ferramentas', ferrs)}
       ${prat('Minhas favoritas', [...S.favs].map(acharAula).filter(Boolean).map(aulaCapa))}
       ${prat('Pra você ir além', outros.map(p => capa(p)))}
