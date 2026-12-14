@@ -17,3 +17,5 @@
   .banner { height: 320px; }
   .banner h1 { font-size: 30px; }
 }
+.painel-venda.pv-mini { background: var(--sup); border: 1px solid rgba(216,112,88,.35); }
+body.claro .painel-venda.pv-mini { background: #fff; }
