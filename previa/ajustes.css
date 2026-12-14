@@ -1,0 +1,101 @@
+/* Rodada de design (prévia) */
+body.claro { --fundo: #FBF8F3; --sup: #FFFFFF; --sup2: #F4EFE7; --texto: #1B1B1B; --texto2: #6B6259; --linha: #ECE5DA; background: var(--fundo); }
+body.claro main, body.claro .pagina { background: var(--fundo); }
+
+/* 3. menu no mesmo tom do fundo, amarelinho só no item ativo */
+body.claro .menu { background: var(--fundo); border-right: 1px solid var(--linha); }
+body.claro .menu nav a { color: #1B1B1B; }
+body.claro .menu nav a:hover { background: #F4EFE7; }
+body.claro .menu nav a.ativo { background: #FFEFA3; color: #1B1B1B; }
+body.claro .menu nav a.ativo svg { color: #1B1B1B; }
+body.claro .menu-ferr button { background: #F4EFE7; }
+.menu .menu-mini { border-top-color: var(--linha); }
+
+/* cartões brancos sobre o fundo quente */
+body.claro .pv-cont2, body.claro .pv-ferr, body.claro .mc-h, body.claro .mc-largo, body.claro .card { background: #fff; border-color: var(--linha); }
+
+/* 5. títulos de seção em letra normal, maiores e leves */
+.pv-prat h2 { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: #1B1B1B; }
+.pv-prat h2::first-letter { text-transform: uppercase; }
+.pv-nome { text-transform: none; font-size: 14px; color: #1B1B1B; }
+.pv-tit { font-family: 'Poppins', sans-serif; font-weight: 700; }
+
+/* capas ilustradas: sem véu escuro, cinza continua pra quem não tem */
+.pv-img::after { background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 40%); }
+.pv-capa.sem .pv-img img { filter: grayscale(1) contrast(.85) brightness(1.05); opacity: .55; }
+.pv-capa.sem .pv-img { background: #D9D2C7; }
+
+/* banner de boas-vindas sem foto: estrelas e faixas */
+.pv-banner .txt h1 { font-size: 40px; }
+
+/* 6. Prompts: menos etiqueta, botão só ao passar o mouse */
+.modelo-info .chip + .chip { display: none; }
+@media (hover: hover) {
+  .modelo-card .pe .btn { opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+  .modelo-card:hover .pe .btn, .modelo-card:focus-within .pe .btn { opacity: 1; transform: none; }
+}
+
+/* 9. teclado: contorno visível; animação reduzida pra quem pede */
+:focus-visible { outline: 2px solid #D87058; outline-offset: 2px; }
+.campo input:focus-visible, .campo textarea:focus-visible, textarea.notas:focus-visible, .adm-busca:focus-visible, .campo-busca input:focus-visible { outline: 2px solid #D87058; outline-offset: 0; }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.modal, .veu { overscroll-behavior: contain; }
+h1, h2, h3 { text-wrap: balance; }
+
+/* descrição da aula */
+.aula-sobre { margin: 6px 0 18px; color: var(--texto2); font-size: 14px; line-height: 1.6; max-width: 70ch; }
+.aula-sobre p + p { margin-top: 8px; }
+#materiais h3 + .material { margin-top: 8px; }
+
+/* cards de curso: um padrão só (nome 2 linhas, linha da aula grátis, preço embaixo) */
+.pv-fila:has(.pv-capa) { align-items: stretch; }
+.pv-capa { align-items: stretch; text-align: left; }
+.pv-capa-link { align-items: stretch; text-align: left; }
+.pv-capa .pv-nome { margin-top: 10px; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pv-capa .pv-amostra { text-align: left; margin-top: 2px; min-height: 18px; line-height: 18px; }
+.pv-capa .pv-venda { margin-top: auto; padding-top: 8px; width: 100%; justify-content: space-between; }
+.pv-capa .pv-pe, .pv-capa .pv-prog { margin-top: auto; padding-top: 8px; text-align: left; }
+/* cards de curso não comprado: cinza minimalista */
+.nf .pv-img { aspect-ratio: 4 / 5; }
+.nf .pv-img::after { background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.45) 100%); }
+.nf .pv-tit { display: none; }
+.nf-tit { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; font: 700 16px/1.15 'Poppins', sans-serif; color: #fff; text-align: left; }
+.nf .pv-lock { top: 10px; bottom: auto; width: 26px; height: 26px; }
+.nf-meta { margin-top: 10px; font-size: 13px; color: #6B6259; text-align: left; min-height: 18px; }
+.nf-meta a { color: #6B6259; text-decoration: underline; text-underline-offset: 2px; }
+.nf-preco { margin-top: auto; padding: 6px 0 0; display: flex; align-items: baseline; justify-content: space-between; width: 100%; background: none; border: 0; font: inherit; cursor: pointer; }
+.nf-preco b { font: 600 15px 'Poppins', sans-serif; color: #1B1B1B; }
+.nf-preco span { font-size: 13px; font-weight: 600; color: #B9563F; }
+.nf-preco:hover span { text-decoration: underline; }
+.nf-preco:focus-visible, .nf .pv-capa-link:focus-visible { outline: 2px solid #D87058; outline-offset: 2px; border-radius: 6px; }
+/* banner "Você está em X%": prévia da aula onde a aluna parou */
+.mc-h-img { overflow: hidden; }
+.mc-h-img.com-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%); }
+.mc-h-img span { z-index: 2; }
+.mc-h-aula { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 16px; color: #fff; font: 600 15px/1.3 'Poppins', sans-serif; text-align: left; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+.mc-h-aula small { display: block; font: 500 12px 'Inter', sans-serif; opacity: .85; margin-bottom: 2px; }
+.mc-h-img:not(.com-foto) .mc-h-aula { color: #FFF6DF; text-shadow: none; }
+.mc-h-img img { transition: transform .5s; } .mc-h-img:hover img { transform: scale(1.03); }
+
+/* Comunidade: fixado, foto, caixa menor, notificações */
+.post-c.fixado { background: var(--sup); border-radius: 14px; padding: 14px 12px; border-bottom: 0; margin-bottom: 6px; }
+.tag-fixado { display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--terra); margin-bottom: 2px; }
+.av-foto { object-fit: cover; padding: 0; background: var(--sup); }
+.post-img { display: block; margin-top: 10px; max-width: 420px; }
+.post-img img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; border: 1px solid var(--linha); display: block; }
+.compor-c textarea { min-height: 0; resize: vertical; transition: min-height .15s ease; }
+.compor-c textarea:focus { min-height: 90px; }
+.compor-pe { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.compor-pe small { flex: 1; min-width: 0; color: var(--texto2); font-size: 12px; }
+.btn-foto { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--linha); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--texto2); white-space: nowrap; }
+.btn-foto:hover { border-color: var(--terra); color: var(--terra); }
+.foto-prev { position: relative; margin-top: 8px; width: 120px; }
+.foto-prev img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; display: block; }
+.foto-prev button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; }
+.resp-form textarea { min-height: 0; }
+.aviso-notif.nova { border-left: 3px solid var(--terra); padding-left: 10px; }
+.perfil-foto { display: flex; gap: 14px; align-items: center; }
+.perfil-foto img, .perfil-foto .av-letra { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; font-size: 24px; flex: none; }
+.perfil-foto .btn-foto { margin-top: 8px; }
+@media (max-width: 560px) { .compor-pe small { display: none; } .compor-pe .btn { margin-left: auto; } }
