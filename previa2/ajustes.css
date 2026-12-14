@@ -1,0 +1,19 @@
+/* PRÉVIA 2 · banner mais curto + caixa de venda menor */
+.banner { height: 250px; }
+.banner .foto { height: 118%; }
+.banner h1 { font-size: 40px; margin: 8px 0 10px; }
+.banner .fita { font-size: 13px; padding: 3px 12px; }
+.banner p { display: none; }
+.banner .btn { margin-top: 14px; }
+.banner .estrela.e1 { width: 80px; top: 18px; }
+.banner .estrela.e2 { width: 40px; bottom: 24px; }
+.carrossel .slide img { max-height: 250px; object-fit: cover; }
+
+.secao.com-painel .painel-venda.pv-mini { flex: 0 0 200px; justify-content: center; align-items: flex-start; gap: 14px; padding: 18px; }
+.pv-mini .pv-preco { margin-top: 0; }
+.pv-mini .pv-preco b { font-size: 28px; }
+.pv-mini .btn { width: 100%; }
+@media (max-width: 760px) {
+  .banner { height: 320px; }
+  .banner h1 { font-size: 30px; }
+}
