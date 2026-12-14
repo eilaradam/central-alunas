@@ -322,6 +322,9 @@
     const cadeado = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const capa = p => capaPrat(p);
     const aulaCapa = a => `<button class="pv-capa" data-aula="${a.id}"><span class="pv-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><b class="pv-tit">${esc(a.titulo)}</b></span><span class="pv-nome">${esc(a.titulo)}</span><span class="pv-pe">${a.prod.id === 'gratis' ? 'grátis · ' : ''}${dur(a.duracao_seg)}</span></button>`;
+    const aulaYt = a => `<button class="pv-yt" data-aula="${a.id}"><span class="pv-yt-img"><img src="${esc(a.mod.foto_url || a.prod.capa_url)}" alt="" loading="lazy"><i>${dur(a.duracao_seg)}</i>${S.prog[a.id]?.concluida ? '<u>assistida</u>' : ''}</span><b>${esc(a.titulo)}</b><small>grátis</small></button>`;
+    const ytBreve = () => `<div class="pv-yt breve"><span class="pv-yt-img"><em>${ic('play', 'fill="currentColor" stroke="none"')}</em><i>em breve</i></span><b>Aula nova chegando</b><small>grátis</small></div>`;
+    const ferrs = SECOES.filter(([k, , d]) => d && k !== 'outro').map(([k, , d, cor, em]) => `<a class="pv-ferr" href="#/prompts" data-ferr="${k}"><span style="background:${cor}">${em}</span><b>${esc(CATS[k])}</b><small>${esc(d)}</small></a>`);
     const prat = (t, itens) => itens.length ? `<section class="pv-prat"><h2>${t}</h2><div class="pv-fila">${itens.join('')}</div></section>` : '';
     const slides = [`<div class="slide slide-html"><div class="banner pv-banner">${rabisco()}<img class="foto" src="img/lara-banner.png" alt="Lara Dam">${estrela('e1')}${estrela('e2')}
       <div class="txt"><div class="eyebrow">Oi, ${esc(nomeAluna())}</div><h1>Central da Lara</h1></div></div></div>`];
@@ -336,13 +339,17 @@
     const primeira = gratis && listaAulas(gratis)[0];
     const alvo = cont || primeira;
     const pcAlvo = cont ? pct(cont.prod) : 0;
+    const nMod = alvo ? alvo.prod.modulos.indexOf(alvo.mod) + 1 : 0;
+    const bora = alvo ? `<h1 class="pv-bora"><em>oi, ${esc(nomeAluna())}!</em> ${cont ? `bora pro módulo ${nMod}?` : 'bora começar?'}</h1>` : '';
+    const trilha = alvo && alvo.prod.modulos.length > 1 ? `<span class="pv-trilha" title="módulo ${nMod} de ${alvo.prod.modulos.length}">${alvo.prod.modulos.map(m => `<i class="${m === alvo.mod ? 'agora' : pctMod(m) === 100 ? 'ok' : ''}"></i>`).join('')}</span>` : '';
     const contCard = alvo ? `<a class="pv-cont2" href="#/aula/${alvo.id}"><img src="${esc(alvo.mod.foto_url || alvo.prod.capa_url)}" alt="">
-      <span class="pv-c-txt"><small>${cont ? 'Continuar assistindo' : 'Comece por aqui'}</small><b>${esc(alvo.titulo)}</b><em>${esc(alvo.prod.nome)}</em></span>
+      <span class="pv-c-txt"><small>${cont ? 'Continuar assistindo' : 'Comece por aqui'}</small><b>${esc(alvo.titulo)}</b><em>${esc(alvo.prod.nome)}${trilha ? ` · módulo ${nMod} de ${alvo.prod.modulos.length}` : ''}</em>${trilha}</span>
       <span class="pv-c-pct"><strong>${pcAlvo}%</strong><span class="pv-c-barra"><i style="width:${pcAlvo}%"></i></span></span>
       <span class="pv-c-play">${ic('play', 'fill="currentColor" stroke="none"')}</span></a>` : '';
-    return `<div class="pagina pv">${topo}${contCard}
+    return `<div class="pagina pv">${topo}${bora}${contCard}
       ${prat('Meus cursos', meus.map(p => capa(p)))}
-      ${gratis ? prat('Aulas gratuitas', listaAulas(gratis).map(aulaCapa)) : ''}
+      ${gratis ? prat('Aulas gratuitas', [...listaAulas(gratis).map(aulaYt), ytBreve(), ytBreve(), ytBreve()]) : ''}
+      ${prat('Suas ferramentas', ferrs)}
       ${prat('Minhas favoritas', [...S.favs].map(acharAula).filter(Boolean).map(aulaCapa))}
       ${prat('Pra você ir além', outros.map(p => capa(p)))}
       ${prat('Com a Lara', extras.map(p => capa(p)))}
@@ -1170,6 +1177,7 @@
     if ((el = q('[data-copiar-p]')) && !promptLivre(PR.lista?.find(x => x.id === el.dataset.copiarP) || {})) { toast('Esse prompt libera com o módulo'); return; }
     if ((el = q('[data-copiar-p]'))) { navigator.clipboard?.writeText(PR.textos[el.dataset.copiarP] || ''); toast('Prompt copiado! Cola no Claude.'); return; }
     if ((el = q('[data-ver-prompt]'))) { verPrompt(el.dataset.verPrompt); return; }
+    if ((el = q('[data-ferr]'))) { PR.cat = el.dataset.ferr; PR.grupo = ''; return; }
     if ((el = q('[data-cat-p]'))) { PR.cat = el.dataset.catP; PR.grupo = ''; render(false); return; }
     if ((el = q('[data-grupo-m]'))) { PR.grupo = el.dataset.grupoM; render(false); return; }
     if ((el = q('[data-novo-p]'))) { editarPrompt(null); return; }
