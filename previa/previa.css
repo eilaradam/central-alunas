@@ -189,3 +189,47 @@ body.claro .info-aula h1 { font-size: 22px; font-weight: 700; }
 @media (max-width: 760px) { .pv-faixa { flex-direction: column; align-items: stretch; } }
 .modal .aulas-prev a.gr { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; padding: 8px 12px; background: #FBE7E0; border-radius: 8px; color: #1B1B1B; text-decoration: none; font-weight: 600; }
 .modal .aulas-prev a.gr em { font-style: normal; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--terra-esc); margin-left: 6px; }
+
+/* rodada 8 */
+.mc-seletor { position: fixed; z-index: 50; right: 18px; bottom: 18px; display: flex; gap: 6px; align-items: center; background: #1B1B1B; color: #fff; font-size: 12.5px; padding: 8px 10px 8px 14px; border-radius: 999px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.mc-seletor a { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; text-decoration: none; font-weight: 700; background: #333; }
+.mc-seletor a.on { background: var(--terra); }
+.pv-amostra { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--terra-esc); text-decoration: none; text-align: center; }
+.pv-prox-trava { margin-left: auto; display: flex; align-items: center; gap: 14px; background: #FFF6DF; border: 1px solid #F1E3B8; border-radius: 12px; padding: 10px 10px 10px 14px; cursor: pointer; font: inherit; text-align: left; }
+.pv-prox-trava small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8A8178; }
+.pv-prox-trava b { font-size: 14px; color: #1B1B1B; }
+/* A */
+.mc-banner { position: relative; height: 230px; border-radius: 14px; overflow: hidden; background: #1B1B1B; }
+.mc-banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: .55; }
+.mc-b-txt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 6px; padding: 24px 28px; color: #fff; background: linear-gradient(90deg, rgba(0,0,0,.65), rgba(0,0,0,0) 70%); }
+.mc-b-txt h3 { font-family: 'Poppins', sans-serif; font-size: 30px; font-weight: 700; color: #fff; margin: 0; }
+.mc-b-txt p { font-size: 13px; opacity: .85; margin: 0; }
+.mc-b-txt .pv-c-barra { width: 260px; background: rgba(255,255,255,.25); margin-bottom: 8px; }
+.mc-fila { margin-top: 12px; }
+.mc-fila .pv-yt { flex-basis: 240px; text-decoration: none; }
+/* B */
+.mc-largo { display: flex; gap: 26px; padding: 18px; border: 1px solid #EEE; border-radius: 16px; background: #fff; margin-bottom: 12px; }
+.mc-largo > a img { width: 170px; aspect-ratio: 9 / 14; object-fit: cover; object-position: center 25%; border-radius: 10px; display: block; }
+.mc-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.mc-info small { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--terra-esc); font-weight: 600; }
+.mc-info h3 { font-family: 'Poppins', sans-serif; font-size: 28px; margin: 0; color: #111; }
+.mc-info p { margin: 0; color: #8A8A8A; font-size: 13px; }
+.mc-pct { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 420px; }
+.mc-pct strong { font-family: 'Poppins', sans-serif; font-size: 34px; color: #111; }
+.mc-pct .pv-c-barra { flex: 1; }
+.mc-mods { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.mc-mods a { font-size: 12px; color: #333; background: #F5F2EC; border-radius: 999px; padding: 5px 11px; text-decoration: none; }
+/* C */
+.mc-sub { font-size: 11px; color: #8A8A8A; letter-spacing: .04em; margin-left: 8px; }
+.mc-mod { font-size: 12.5px; font-weight: 600; color: #555; margin: 12px 0 8px; }
+.mc-tudo { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--terra-esc); text-decoration: none; }
+/* D */
+.menu nav a.menu-curso { margin: 2px 0 6px 10px; background: #FBE7E0; border-radius: 10px; padding: 6px 10px !important; }
+.menu nav a.menu-curso img { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; object-position: center 25%; flex: none; }
+.menu nav a.menu-curso span { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; color: #1B1B1B; line-height: 1.2; }
+.menu nav a.menu-curso small { font-size: 11px; font-weight: 500; color: var(--terra-esc); }
+@media (max-width: 760px) {
+  .mc-largo { flex-direction: column; } .mc-largo > a img { width: 120px; }
+  .pv-prox-trava { flex-wrap: wrap; } .mc-seletor { bottom: 80px; }
+  .pv-fila:has(.mc-fila), .mc-fila { display: flex !important; overflow-x: auto; }
+}
