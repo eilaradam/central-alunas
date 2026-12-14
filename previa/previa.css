@@ -1,0 +1,35 @@
+/* PRÉVIA · Home em prateleiras de capas (referência Escola da Leislin) */
+body.claro { --fundo: #FFFFFF; background: #fff; }
+body.claro main, body.claro .pagina { background: #fff; }
+
+.pv { padding-top: 34px; }
+.pv-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 1px solid #EEE; }
+.pv-topo small { font-size: 13px; color: #8A8A8A; }
+.pv-topo h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: #111; margin-top: 2px; }
+.pv-cont { display: flex; flex-direction: column; padding: 12px 18px; border-radius: 14px; background: #111; color: #fff; max-width: 360px; }
+.pv-cont span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #F8F0C0; }
+.pv-cont b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pv-prat { margin-top: 34px; }
+.pv-prat h2 { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #333; margin-bottom: 14px; }
+.pv-fila { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+
+.pv-capa { flex: 0 0 188px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+.pv-img { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 6px; overflow: hidden; background: #ddd; }
+.pv-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transition: transform .6s var(--mola), filter .4s; }
+.pv-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 45%); }
+.pv-tit { position: absolute; z-index: 2; left: 12px; right: 12px; top: 16px; font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; text-transform: uppercase; color: #fff; text-align: left; letter-spacing: -.01em; }
+.pv-capa:hover .pv-img img { transform: scale(1.04); }
+.pv-nome { margin-top: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; color: #333; line-height: 1.35; padding: 0 6px; }
+.pv-pe { font-size: 11px; color: #999; margin-top: 2px; }
+
+/* quem não tem: cinza */
+.pv-capa.sem .pv-img img { filter: grayscale(1) brightness(.85) contrast(.9); opacity: .75; }
+.pv-capa.sem .pv-img { background: #9a9a9a; }
+.pv-capa.sem:hover .pv-img img { filter: grayscale(.3); opacity: 1; }
+.pv-lock { position: absolute; z-index: 3; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.92); color: #111; display: grid; place-items: center; }
+
+@media (max-width: 760px) {
+  .pv-capa { flex-basis: 140px; }
+  .pv-tit { font-size: 16px; }
+}
