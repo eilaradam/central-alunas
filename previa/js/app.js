@@ -322,9 +322,21 @@
 
   /* ── PÁGINAS DA ALUNA ─────────────────────────────────────────── */
   const cadeadoP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  const CARDS = (new URLSearchParams(location.search).get('cards') || 'A').toUpperCase();
+  const CARDS = (new URLSearchParams(location.search).get('cards') || 'F').toUpperCase();
   const horas = s => { const m = Math.round((s || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` : `${m} min`; };
+  function capaCinza(p) {
+    const tem = S.acessos.has(p.id), br = p.status === 'em-breve', curso = ehCurso(p) && p.modulos.length;
+    if (tem) return null;
+    const as = listaAulas(p), n = as.length, am = curso ? as.find(a => a.gratis) : null;
+    const ir = am ? `#/aula/${am.id}` : curso ? `#/produto/${p.id}` : null;
+    const capa = `<span class="pv-img"><img src="${esc(p.capa_url)}" alt="" loading="lazy"><b class="nf-tit">${esc(p.nome)}</b><i class="pv-lock">${cadeadoP}</i></span>`;
+    const topo = ir ? `<a class="pv-capa-link" href="${ir}" aria-label="${esc(p.nome)}">${capa}</a>` : `<button class="pv-capa-link" data-desbloquear="${p.id}" aria-label="${esc(p.nome)}">${capa}</button>`;
+    const info = br || !p.preco ? '<span class="nf-meta">em breve</span>'
+      : `<span class="nf-meta">${n ? n + ' aulas' : ''}${n && am ? ' · ' : ''}${am ? `<a href="${ir}">1ª grátis</a>` : ''}</span><button class="nf-preco" data-desbloquear="${p.id}"><b>${brl(oferta(p).preco)}</b><span>Desbloquear →</span></button>`;
+    return `<div class="pv-capa sem nf">${topo}${info}</div>`;
+  }
   function capaNova(p) {
+    if (CARDS === 'F') return capaCinza(p);
     const tem = S.acessos.has(p.id), br = p.status === 'em-breve', curso = ehCurso(p) && p.modulos.length;
     if (tem) return null;
     const cor = p.cor || '#D87058', claro = cor === '#E0A93B';

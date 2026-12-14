@@ -120,3 +120,16 @@ h1, h2, h3 { text-wrap: balance; }
 .nc-e-txt span { font-size: 12px; opacity: .9; }
 .nc-e .nc-tag { z-index: 2; }
 @media (max-width: 700px) { .pv-fila:has(.nc-d), .pv-fila:has(.nc-e) { display: flex !important; overflow-x: auto; } .nc-d { flex-basis: 270px; } .nc-e { flex-basis: 180px; } }
+/* F: cinza minimalista */
+.nf .pv-img { aspect-ratio: 4 / 5; }
+.nf .pv-img::after { background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.45) 100%); }
+.nf .pv-tit { display: none; }
+.nf-tit { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; font: 700 16px/1.15 'Poppins', sans-serif; color: #fff; text-align: left; }
+.nf .pv-lock { top: 10px; bottom: auto; width: 26px; height: 26px; }
+.nf-meta { margin-top: 10px; font-size: 13px; color: #6B6259; text-align: left; min-height: 18px; }
+.nf-meta a { color: #6B6259; text-decoration: underline; text-underline-offset: 2px; }
+.nf-preco { margin-top: auto; padding: 6px 0 0; display: flex; align-items: baseline; justify-content: space-between; width: 100%; background: none; border: 0; font: inherit; cursor: pointer; }
+.nf-preco b { font: 600 15px 'Poppins', sans-serif; color: #1B1B1B; }
+.nf-preco span { font-size: 13px; font-weight: 600; color: #B9563F; }
+.nf-preco:hover span { text-decoration: underline; }
+.nf-preco:focus-visible, .nf .pv-capa-link:focus-visible { outline: 2px solid #D87058; outline-offset: 2px; border-radius: 6px; }
