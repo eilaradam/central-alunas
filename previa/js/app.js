@@ -70,8 +70,12 @@
       const rota = '#/' + (location.hash.replace(/^#\/?/, '').split('/')[0] || 'home');
       const chave = msg + rota;
       if (ERR.n >= 5 || ERR.vistos.has(chave)) return;
-      ERR.n++; ERR.vistos.add(chave);
-      sb.from('erros_site').insert({ mensagem: msg, detalhe: String(detalhe || '').slice(0, 2000), rota, navegador: nomeAparelho(), versao: VERSAO }).then(() => {}, () => {});
+      // Só quem está logada grava erro (o banco recusa visitante sem login desde o sql/026).
+      sb.auth.getSession().then(({ data }) => {
+        if (!data?.session || ERR.n >= 5 || ERR.vistos.has(chave)) return;
+        ERR.n++; ERR.vistos.add(chave);
+        return sb.from('erros_site').insert({ mensagem: msg, detalhe: String(detalhe || '').slice(0, 2000), rota, navegador: nomeAparelho(), versao: VERSAO });
+      }).then(() => {}, () => {});
     } catch (_) {}
   }
   addEventListener('error', e => {
